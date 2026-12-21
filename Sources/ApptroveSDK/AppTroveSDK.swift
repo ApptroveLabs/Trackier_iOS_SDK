@@ -8,8 +8,8 @@
 import Foundation
 import os
 import StoreKit
-import Alamofire
 import UIKit
+import Alamofire
 
 public enum AppTroveCoarseValue: String {
     case low = "low"
@@ -97,6 +97,13 @@ public class AppTroveSDK {
     
     public static func getAppTroveId() -> String {
         return CacheManager.getString(key: Constants.SHARED_PREF_INSTALL_ID)
+    }
+   
+    public static func isAppTroveIdReady() -> Bool {
+        if (!shared.isInitialized) {
+            return false
+        }
+        return shared.instance.isInstallIdConfirmed()
     }
     
     public static func setDeviceToken(deviceToken: String) {
@@ -271,12 +278,12 @@ public class AppTroveSDK {
             "insId": AppTroveSDK.getAppTroveId().lowercased(),
             "appKey": AppTroveSDK.getAppToken()
         ]
-        AF.request(
-            "https://sdkr.apptracking.io/dl/resolver",
+        SSLPinning.session.request(
+            "https://sdkr.apptrove.io/dl/resolver",
             method: .post,
             parameters: body,
             encoding: JSONEncoding.default,
-            headers: nil
+            headers: APIManager.headers
         )
         .validate()
         .responseDecodable(of: InstallResponse.self) { response in

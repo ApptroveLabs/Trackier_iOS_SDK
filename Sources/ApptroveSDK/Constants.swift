@@ -8,11 +8,10 @@
 import Foundation
 
 class Constants {
-    static let SDK_VERSION = "2.0.8"
-    static let USER_AGENT = "com.apptrove.sdk:ios-sdk:" + SDK_VERSION
+    static let SDK_VERSION = "2.1.6"
     static let API_VERSION = "v1"
-    static let BASE_URL = "events.trackier.io/" + API_VERSION
-    static let BASE_URL_DL = "sdkr.apptracking.io/dl"
+    static let BASE_URL = "events.apptrove.io/" + API_VERSION
+    static let BASE_URL_DL = "sdkr.apptrove.io/dl"
     static let INSTALL_URL = BASE_URL + "/install"
     static let EVENTS_URL = BASE_URL + "/event"
     static let SESSIONS_URL = BASE_URL + "/session"
@@ -20,16 +19,20 @@ class Constants {
     static let TOKEN_URL = BASE_URL + "/device-token"
     static let TOKEN_INGEST_URL = BASE_URL + "/ingest-token"
     static let DEEPLINK_URL = BASE_URL_DL + "/resolver"
-    static let BASE_URL_DYNAMIC_LINK = "sdkr.apptracking.io/api/v4/ug/dlg/"
+    static let BASE_URL_DYNAMIC_LINK = "sdkr.apptrove.io/api/v4/ug/dlg/"
     static let LOG_TAG = "com.apptrove.sdk"
     static let SHARED_PREF_NAME = "com.apptrove.sdk"
     static let SCHEME = "https://"
     
     static let SHARED_PREF_IS_INSTALL_TRACKED = "is_install_tracked"
     static let SHARED_PREF_INSTALL_ID = "install_id"
+    // true once the server has accepted the install (not saved by SDK versions before 2.1.6)
+    static let SHARED_PREF_INSTALL_ID_CONFIRMED = "install_id_confirmed"
     static let SHARED_PREF_LAST_SESSION_TIME = "last_session_time"
     static let SHARED_PREF_LAST_SESSION_DATE = "last_session_date"
     static let SHARED_PREF_IS_SKAN_INITIALIZED = "is_skan_initialized"
+    static let SHARED_PREF_WEBVIEW_UA = "webview_user_agent"
+    static let SHARED_PREF_WEBVIEW_UA_OS = "webview_user_agent_os"
 
     static let ENV_PRODUCTION = "production"
     static let ENV_DEVELOPMENT = "development"
