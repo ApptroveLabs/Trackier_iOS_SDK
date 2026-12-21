@@ -79,6 +79,7 @@ public final class ObjCAppTroveSDKConfig: NSObject {
     private var sdkType = "ios"
     private var sdkVersion = Constants.SDK_VERSION
     private var region: AppTroveSDKConfig.Region = .NONE
+    private var sslPinningEnabled = false
     fileprivate var deepLinkListener: ObjCDeepLinkListener?
 
     @objc public static let ENVIRONMENT_PRODUCTION = AppTroveSDKConfig.ENVIRONMENT_PRODUCTION
@@ -112,6 +113,10 @@ public final class ObjCAppTroveSDKConfig: NSObject {
     @objc public func setRegionGlobal() { region = .GLOBAL }
     @objc public func setRegionNone() { region = .NONE }
 
+    /// SSL certificate pinning. Disabled by default. Call before initialize.
+    @objc(setSSLPinningEnabled:)
+    public func setSSLPinningEnabled(_ enabled: Bool) { sslPinningEnabled = enabled }
+
     fileprivate func makeSwiftConfig(listenerAdapter: ObjCDeepLinkListenerAdapter) -> AppTroveSDKConfig {
         let config = AppTroveSDKConfig(appToken: appToken, env: env)
         if !secretId.isEmpty || !secretKey.isEmpty {
@@ -120,6 +125,7 @@ public final class ObjCAppTroveSDKConfig: NSObject {
         config.setSDKType(sdkType: sdkType)
         config.setSDKVersion(sdkVersion: sdkVersion)
         config.setRegion(region)
+        config.setSSLPinningEnabled(sslPinningEnabled)
         if let listener = deepLinkListener {
             listenerAdapter.delegate = listener
             config.setDeeplinkListerner(listener: listenerAdapter)
@@ -145,6 +151,11 @@ public final class ObjCAppTroveEvent: NSObject {
     @objc public var param8: String = ""
     @objc public var param9: String = ""
     @objc public var param10: String = ""
+    @objc public var param11: String = ""
+    @objc public var param12: String = ""
+    @objc public var param13: String = ""
+    @objc public var param14: String = ""
+    @objc public var param15: String = ""
     @objc public var revenue: Double = 0
     @objc public var discount: Double = 0
 
@@ -198,6 +209,11 @@ public final class ObjCAppTroveEvent: NSObject {
         event.param8 = param8
         event.param9 = param9
         event.param10 = param10
+        event.param11 = param11
+        event.param12 = param12
+        event.param13 = param13
+        event.param14 = param14
+        event.param15 = param15
         event.revenue = revenue
         event.discount = discount
         for (key, value) in customValues {
@@ -385,6 +401,7 @@ public final class ObjCAppTroveSDK: NSObject {
     public static func trackAsOrganic(organic: Bool) { AppTroveSDK.trackAsOrganic(organic: organic) }
 
     @objc public static func getAppTroveId() -> String { AppTroveSDK.getAppTroveId() }
+    @objc public static func isAppTroveIdReady() -> Bool { AppTroveSDK.isAppTroveIdReady() }
     @objc public static func getAppToken() -> String { AppTroveSDK.getAppToken() }
     @objc public static func getAd() -> String { AppTroveSDK.getAd() }
     @objc public static func getAdID() -> String { AppTroveSDK.getAdID() }

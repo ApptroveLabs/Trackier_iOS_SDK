@@ -49,7 +49,7 @@ To integrate Apptrove iOS SDK using Swift Package Manager:
    ```
    https://github.com/ApptroveLabs/Trackier_iOS_SDK.git
    ```
-4. Select the version rule (e.g., "Up to Next Major Version" with 2.0.8)
+4. Select the version rule (e.g., "Up to Next Major Version" with 2.1.6)
 5. Click "Add Package"
 6. Select the `ApptroveSDK` product and add it to your target
 7. Click "Add Package" again to confirm
@@ -60,7 +60,7 @@ Add the following dependency to your `Package.swift` file:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ApptroveLabs/Trackier_iOS_SDK.git", from: "2.0.8")
+    .package(url: "https://github.com/ApptroveLabs/Trackier_iOS_SDK.git", from: "2.1.6")
 ]
 ```
 
@@ -202,7 +202,7 @@ Note:- Argument in Apptrove event class is event Id.
 
 You can integrate inbuilt params with the event. In-built param list are mentioned below:-
 
-orderId, revenue, currency, param1, param2, param3 ,param4, param5, param6, param7, param8, param9, param10.
+orderId, revenue, currency, param1, param2, param3 ,param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15.
 
 Below are the screenshot of following example:-
 

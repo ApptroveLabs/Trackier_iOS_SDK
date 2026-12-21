@@ -53,7 +53,7 @@ class AppTroveSDKInstance {
 
     // Events tracked after initialize() but before the install is sent
     // (e.g. while waiting for ATT) are queued and sent once the install request is done.
-    private var pendingEvents: [AppTroveEvent] = []
+    private var pendingEvents: [(event: AppTroveEvent, eventTime: Date)] = []
     private let pendingEventsLock = NSLock()
 
     /**
@@ -68,6 +68,7 @@ class AppTroveSDKInstance {
         self.appToken = config.appToken
         self.installId = getInstallID()
         self.installTime = getInstallTime()
+        Utils.loadWebViewUserAgent()
 
         // Register with SKAdNetwork once. Later CV comes from skan compute API.
         if !CacheManager.getBool(key: Constants.SHARED_PREF_IS_SKAN_INITIALIZED) {
@@ -151,8 +152,16 @@ class AppTroveSDKInstance {
         if itd == "" {
             itd = UUID().uuidString.lowercased()
             setInstallID(installID: itd)
+            CacheManager.setBool(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED, value: false)
         }
         return itd
+    }
+
+    func isInstallIdConfirmed() -> Bool {
+        if !CacheManager.hasKey(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED) {
+            return isInstallTracked()
+        }
+        return CacheManager.getBool(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED)
     }
     
     private func _sendInstall() {
@@ -247,6 +256,10 @@ class AppTroveSDKInstance {
                     do {
                         let resData = try await APIManager.doWorkInstall(workRequest: wrk)
                         if let res = try? JSONDecoder().decode(InstallResponse.self, from: resData) {
+                            // Server accepted the install: getAppTroveId() is now known to the server
+                            if res.success == true {
+                                CacheManager.setBool(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED, value: true)
+                            }
                             Utils.campaignData(res: res)
                         } else {
                             Logger.debug(message: "Install response could not be decoded")
@@ -272,12 +285,13 @@ class AppTroveSDKInstance {
         if !events.isEmpty {
             Logger.debug(message: "Sending \(events.count) event(s) queued before install")
         }
-        for event in events {
-            trackEvent(event: event)
+        for pending in events {
+            trackEvent(event: pending.event, eventTime: pending.eventTime)
         }
     }
     
-    func trackEvent(event: AppTroveEvent) {
+    // eventTime: moment the app called trackEvent (kept for events queued before install).
+    func trackEvent(event: AppTroveEvent, eventTime: Date = Date()) {
         if (!isEnabled) {
             Logger.warning(message: "SDK Not Enabled")
             return
@@ -288,7 +302,7 @@ class AppTroveSDKInstance {
         if (!isInstallTracked()) {
             if isInitialized {
                 pendingEventsLock.lock()
-                pendingEvents.append(event)
+                pendingEvents.append((event: event, eventTime: eventTime))
                 pendingEventsLock.unlock()
                 // Install request may have finished while queueing; flush so nothing is stranded
                 deferredDeeplinkLock.lock()
@@ -311,6 +325,8 @@ class AppTroveSDKInstance {
         wrk.customerName = customerName
         wrk.customerPhone = customerPhone
         wrk.eventObj = event
+        // Moment trackEvent() was called, with microseconds.
+        wrk.createdAt = Utils.formatTimeMicros(date: eventTime)
         wrk.dob = dob
         wrk.gender = gender
         DispatchQueue.global().async {
@@ -493,7 +509,7 @@ class AppTroveSDKInstance {
                 body: config.toDictionary(),
                 headers: [
                     "X-Client-SDK": Constants.SDK_VERSION,
-                    "User-Agent": Constants.USER_AGENT
+                    "User-Agent": Utils.userAgent
                 ]
             )
             return response
